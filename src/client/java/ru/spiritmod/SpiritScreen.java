@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 
 public final class SpiritScreen extends Screen {
     private String tab = SpiritConfig.activeTab;
-    private long openedAt = System.currentTimeMillis();
 
     public SpiritScreen() { super(Component.literal("SPIRITMod")); }
 
@@ -18,43 +17,51 @@ public final class SpiritScreen extends Screen {
         int top = Math.max(24, (this.height - 310) / 2);
         int navY = top + 58;
         addRenderableWidget(Button.builder(Component.literal("Optimization"), b -> setTab("optimization")).bounds(left + 18, navY, 150, 25).build());
-        addRenderableWidget(Button.builder(Component.literal("PvP"), b -> setTab("pvp")).bounds(left + 176, navY, 150, 25).build());
-        addRenderableWidget(Button.builder(Component.literal("GUI / HUD"), b -> setTab("gui")).bounds(left + 334, navY, 150, 25).build());
+        addRenderableWidget(Button.builder(Component.literal("GUI"), b -> setTab("gui")).bounds(left + 176, navY, 150, 25).build());
+        addRenderableWidget(Button.builder(Component.literal("HUD"), b -> setTab("hud")).bounds(left + 334, navY, 150, 25).build());
         rebuildContent(left, top);
     }
 
-    private void setTab(String next) { tab = next; SpiritConfig.activeTab = next; SpiritConfig.save(); clearWidgets(); init(); }
+    private void setTab(String next) {
+        tab = next;
+        SpiritConfig.activeTab = next;
+        SpiritConfig.save();
+        clearWidgets();
+        init();
+    }
 
     private void rebuildContent(int left, int top) {
         int x = left + 24, y = top + 112, w = Math.min(460, this.width - 84);
         if ("optimization".equals(tab)) {
             addToggle(x, y, w, "Performance mode", () -> SpiritConfig.performanceMode, v -> SpiritConfig.performanceMode = v);
-            addInfo(x, y + 42, "Performance controls are being expanded for 26.4.");
-            addInfo(x, y + 62, "Changes are saved in config/spiritmod.properties.");
-        } else if ("gui".equals(tab)) {
-            addToggle(x, y, w, "Dark theme", () -> SpiritConfig.darkTheme, v -> SpiritConfig.darkTheme = v);
-            addToggle(x, y + 42, w, "Armor HUD", () -> SpiritConfig.armorHud, v -> SpiritConfig.armorHud = v);
-            addToggle(x, y + 84, w, "Target HUD (name + skin when available)", () -> SpiritConfig.targetHud, v -> SpiritConfig.targetHud = v);
-            addInfo(x, y + 132, "HUD layout and scale controls: coming in the next build.");
+            addInfo(x, y + 48, "Performance options are being developed for Minecraft 26.4.");
+        } else if ("hud".equals(tab)) {
+            addToggle(x, y, w, "Own armor HUD", () -> SpiritConfig.armorHud, v -> SpiritConfig.armorHud = v);
+            addInfo(x, y + 48, "HUD position and scale controls are planned for a later update.");
         } else {
-            addToggle(x, y, w, "Auto sprint (default: Left Ctrl)", () -> SpiritConfig.autoSprint, v -> SpiritConfig.autoSprint = v);
-            addToggle(x, y + 42, w, "Fire indicator", () -> SpiritConfig.fireHud, v -> SpiritConfig.fireHud = v);
-            addToggle(x, y + 84, w, "Shield indicator", () -> SpiritConfig.shieldHud, v -> SpiritConfig.shieldHud = v);
-            addToggle(x, y + 126, w, "Totem indicator", () -> SpiritConfig.totemHud, v -> SpiritConfig.totemHud = v);
-            addInfo(x, y + 174, "Auto sprint key can also be changed in Options → Controls.");
+            addToggle(x, y, w, "Dark theme", () -> SpiritConfig.darkTheme, v -> SpiritConfig.darkTheme = v);
+            addToggle(x, y + 42, w, "Chat transition animations", () -> SpiritConfig.chatAnimations, v -> SpiritConfig.chatAnimations = v);
         }
-        addRenderableWidget(Button.builder(Component.literal("Theme: " + (SpiritConfig.darkTheme ? "Dark" : "Light")), b -> { SpiritConfig.darkTheme = !SpiritConfig.darkTheme; SpiritConfig.save(); setTab(tab); }).bounds(left + 18, top + 266, 150, 25).build());
+        addRenderableWidget(Button.builder(Component.literal("Theme: " + (SpiritConfig.darkTheme ? "Dark" : "Light")), b -> {
+            SpiritConfig.darkTheme = !SpiritConfig.darkTheme;
+            SpiritConfig.save();
+            setTab(tab);
+        }).bounds(left + 18, top + 266, 150, 25).build());
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(left + Math.min(354, this.width - left - 170), top + 266, 130, 25).build());
     }
 
     private interface Getter { boolean get(); }
     private interface Setter { void set(boolean value); }
+
     private void addToggle(int x, int y, int w, String label, Getter getter, Setter setter) {
-        addRenderableWidget(Button.builder(Component.literal(label + ": " + (getter.get() ? "ON" : "OFF")), b -> { setter.set(!getter.get()); SpiritConfig.save(); setTab(tab); }).bounds(x, y, w, 28).build());
+        addRenderableWidget(Button.builder(Component.literal(label + ": " + (getter.get() ? "ON" : "OFF")), b -> {
+            setter.set(!getter.get());
+            SpiritConfig.save();
+            setTab(tab);
+        }).bounds(x, y, w, 28).build());
     }
-    private void addInfo(int x, int y, String message) {
-        // Rendered as part of the panel below.
-    }
+
+    private void addInfo(int x, int y, String message) { }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
