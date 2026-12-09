@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "spiritmod",
+  "version": "${version}",
+  "name": "SPIRITMod",
+  "description": "A customizable client-side Minecraft mod with an animated interface, PvP HUD and performance controls.",
+  "authors": ["smerk3r"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["ru.spiritmod.SpiritModClient"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
